@@ -14,6 +14,7 @@ REPO="billBunter/FinanzTool-App"
 BASE="$HOME/Library/Application Support/FinanzTool"
 export UV_PYTHON_INSTALL_DIR="$BASE/python"
 export UV_CACHE_DIR="$BASE/cache"
+export UV_PYTHON_PREFERENCE=only-managed      # nie ein vorhandenes Python (z. B. Homebrew) – ein brew upgrade würde FinanzTool sonst kaputt machen
 
 bold() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 fail() { printf '\n\033[1;31mFehler: %s\033[0m\n' "$1"; printf 'Bitte diese Meldung an den Absender von FinanzTool schicken.\n'; exit 1; }

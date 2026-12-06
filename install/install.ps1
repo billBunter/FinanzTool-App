@@ -21,6 +21,7 @@
     $Headless = [bool]$env:FINANZ_HEADLESS
     $env:UV_PYTHON_INSTALL_DIR = Join-Path $Base 'python'
     $env:UV_CACHE_DIR = Join-Path $Base 'cache'
+    $env:UV_PYTHON_PREFERENCE = 'only-managed'   # nie ein schon installiertes Python verwenden – nur das eigene
 
     function Write-Step([string]$msg) { Write-Host ''; Write-Host $msg -ForegroundColor Cyan }
     # Externe Programme: stderr (Fortschrittsanzeigen) darf in 5.1 nicht zum Abbruch führen
