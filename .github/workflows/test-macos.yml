@@ -1,0 +1,45 @@
+# Installiert die neueste Release auf einem frischen Mac (GitHub-Runner) und prüft, ob die App läuft.
+# Läuft nach jeder neuen Release und auf Knopfdruck (Actions → Test macOS → Run workflow).
+name: Test macOS
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      FINANZ_HEADLESS: "1"        # kein Browser, keine Meldungsfenster
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installieren (wie beim Nutzer)
+        run: bash install/install.sh
+
+      - name: App antwortet
+        run: curl -fsS http://127.0.0.1:8517/_stcore/health
+
+      - name: Zweiter Klick auf das Symbol öffnet nur den Browser
+        run: |
+          APP=/Applications/FinanzTool.app; [ -d "$APP" ] || APP="$HOME/Applications/FinanzTool.app"
+          "$APP/Contents/MacOS/FinanzTool"
+          tail -n 3 "$HOME/Library/Application Support/FinanzTool/logs/start.log" | grep "Läuft bereits"
+
+      - name: Oberfläche ohne Fehler (leere Datenbank)
+        run: |
+          cd "$HOME/Library/Application Support/FinanzTool/current/app"
+          FINANZ_DATA_DIR="$RUNNER_TEMP/daten" "../../venv/bin/python" -W ignore -c "
+          from streamlit.testing.v1 import AppTest
+          at = AppTest.from_file('app.py', default_timeout=120).run()
+          assert not at.exception, at.exception
+          print('Seitenleiste:', [b.label for b in at.sidebar.button])
+          "
+
+      - name: Protokolle
+        if: always()
+        run: |
+          cat "$HOME/Library/Application Support/FinanzTool/logs/start.log" || true
+          cat "$HOME/Library/Application Support/FinanzTool/logs/server.log" || true
