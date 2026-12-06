@@ -1,0 +1,20 @@
+# FinanzTool mit Docker – Anleitung: docs/Installation-Docker.md
+#
+# In einem eigenen Ordner (z. B. ~/finanztool), in dem diese Datei liegt:
+#   mkdir -p data              # vor dem ersten Start anlegen (sonst gehört der Ordner root)
+#   docker compose up -d       # → im Browser http://<rechner>:8501
+#
+# Aktualisieren:  docker compose pull && docker compose up -d
+# Logs:           docker compose logs -f
+# Stoppen:        docker compose down        (die Daten in ./data bleiben)
+services:
+  finanztool:
+    image: ghcr.io/billbunter/finanztool:latest   # oder eine feste Version, z. B. :1.1
+    container_name: finanztool
+    restart: unless-stopped        # startet nach einem Neustart des Rechners von selbst
+    ports:
+      - "8501:8501"                # nur im Heimnetz nutzen – NICHT im Router freigeben (kein Login)
+    volumes:
+      - ./data:/data               # Datenbank, Kontoauszüge, Backups – bleiben außerhalb des Containers
+    environment:
+      TZ: Europe/Vienna
