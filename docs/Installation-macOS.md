@@ -76,7 +76,7 @@ ob es eine neue Version gibt.
 Terminal öffnen (siehe oben), diese Zeile einfügen und Enter drücken:
 
 ```
-pkill -f "FinanzTool/venv/bin/python"; rm -rf /Applications/FinanzTool.app ~/Applications/FinanzTool.app "$HOME/Library/Application Support/FinanzTool"
+lsof -ti tcp:8517 -sTCP:LISTEN | xargs kill; rm -rf /Applications/FinanzTool.app ~/Applications/FinanzTool.app "$HOME/Library/Application Support/FinanzTool"
 ```
 
 Der Ordner **FinanzTool-Daten** mit deinen Daten bleibt dabei erhalten. Wenn du ihn auch nicht mehr brauchst,

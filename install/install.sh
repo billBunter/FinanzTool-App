@@ -24,8 +24,11 @@ trap 'fail "Die Installation wurde unterbrochen (Zeile $LINENO)."' ERR
 bold "FinanzTool wird installiert …"
 mkdir -p "$BASE/bin" "$BASE/logs"
 
-# Eine laufende FinanzTool-Instanz beenden (bei Neuinstallation)
-pkill -f "$BASE/venv/bin/python" 2>/dev/null || true
+# Eine laufende FinanzTool-Instanz beenden (bei Neuinstallation) – über ihren Port, nur wenn es wirklich FinanzTool ist
+if curl -fs --max-time 2 http://127.0.0.1:8517/_stcore/health >/dev/null 2>&1; then
+    lsof -ti tcp:8517 -sTCP:LISTEN | xargs kill 2>/dev/null || true
+    sleep 1
+fi
 
 # --- 1. uv: installiert Python und die Pakete -------------------------------------------------------
 bold "1/4  Hilfsprogramm laden …"

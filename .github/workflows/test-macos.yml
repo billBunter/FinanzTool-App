@@ -31,7 +31,9 @@ jobs:
       - name: Update (alte Version vortäuschen, beenden, neu starten)
         run: |
           BASE="$HOME/Library/Application Support/FinanzTool"
-          pkill -f "$BASE/venv/bin/python"; sleep 2
+          ps -axo pid,command | grep -i "[s]treamlit"        # zur Diagnose: wie der Server-Prozess heißt
+          lsof -ti tcp:8517 -sTCP:LISTEN | xargs kill; sleep 2
+          ! curl -fs --max-time 2 http://127.0.0.1:8517/_stcore/health   # wirklich beendet
           latest="$(cat "$BASE/current/VERSION")"
           echo v0.0 > "$BASE/current/VERSION"
           APP=/Applications/FinanzTool.app; [ -d "$APP" ] || APP="$HOME/Applications/FinanzTool.app"
