@@ -14,7 +14,7 @@ jobs:
     env:
       FINANZ_HEADLESS: "1"        # kein Browser, keine Meldungsfenster
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Installieren (wie beim Nutzer)
         run: bash install/install.sh
