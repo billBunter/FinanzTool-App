@@ -1,0 +1,68 @@
+# Installiert die neueste Release auf einem frischen Windows-Rechner (GitHub-Runner) – genau wie beim Nutzer,
+# per „irm … | iex“ – und prüft Start, zweiten Start und Update.
+# Läuft nach jeder neuen Release und auf Knopfdruck (Actions → Test Windows → Run workflow).
+name: Test Windows
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      FINANZ_HEADLESS: "1"        # kein Browser, keine Meldungsfenster
+    defaults:
+      run:
+        shell: powershell         # Windows PowerShell 5.1 – wie beim Nutzer
+    steps:
+      - name: Installieren (wie beim Nutzer, aus diesem Commit)
+        run: |
+          $url = "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/install/install.ps1"
+          powershell -ExecutionPolicy Bypass -c "irm $url | iex"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: App antwortet, Verknuepfungen da
+        run: |
+          curl.exe -fsS http://127.0.0.1:8517/_stcore/health
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          foreach ($p in "$([Environment]::GetFolderPath('Programs'))\FinanzTool.lnk", "$([Environment]::GetFolderPath('Desktop'))\FinanzTool.lnk") {
+            if (-not (Test-Path $p)) { throw "fehlt: $p" }
+          }
+
+      - name: Zweiter Start ueber die Verknuepfung oeffnet nur den Browser
+        run: |
+          $link = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Programs'))\FinanzTool.lnk")
+          Start-Process $link.TargetPath -ArgumentList $link.Arguments -Wait
+          if (-not (Get-Content "$env:LOCALAPPDATA\FinanzTool\logs\start.log" -Tail 3 -Encoding UTF8 | Select-String 'bereits')) { exit 1 }
+
+      - name: Update (alte Version vortaeuschen, beenden, neu starten)
+        run: |
+          $base = "$env:LOCALAPPDATA\FinanzTool"
+          Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like "$base\*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+          Start-Sleep 2
+          $latest = (Get-Content "$base\current\VERSION").Trim()
+          Set-Content "$base\current\VERSION" 'v0.0'
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$base\current\platform\windows\start.ps1"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $now = (Get-Content "$base\current\VERSION").Trim()
+          if ($now -ne $latest) { throw "nach dem Update: $now statt $latest" }
+          if (-not (Test-Path "$base\previous")) { throw "previous fehlt" }
+          curl.exe -fsS http://127.0.0.1:8517/_stcore/health
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Oberflaeche ohne Fehler (leere Datenbank)
+        run: |
+          cd "$env:LOCALAPPDATA\FinanzTool\current\app"
+          $env:FINANZ_DATA_DIR = "$env:RUNNER_TEMP\daten"
+          $env:PYTHONUTF8 = "1"
+          & "$env:LOCALAPPDATA\FinanzTool\venv\Scripts\python.exe" -W ignore -c "from streamlit.testing.v1 import AppTest; at = AppTest.from_file('app.py', default_timeout=120).run(); assert not at.exception, at.exception; print('ok')"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Protokolle
+        if: always()
+        run: |
+          Get-Content "$env:LOCALAPPDATA\FinanzTool\logs\start.log" -Encoding UTF8 -ErrorAction SilentlyContinue
+          Get-Content "$env:LOCALAPPDATA\FinanzTool\logs\server.err.log" -Tail 30 -ErrorAction SilentlyContinue

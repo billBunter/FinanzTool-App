@@ -1,4 +1,4 @@
-# Installiert die neueste Release auf einem frischen Mac (GitHub-Runner) und prüft, ob die App läuft.
+# Installiert die neueste Release auf einem frischen Mac (GitHub-Runner) und prüft Start, zweiten Start und Update.
 # Läuft nach jeder neuen Release und auf Knopfdruck (Actions → Test macOS → Run workflow).
 name: Test macOS
 
@@ -27,6 +27,18 @@ jobs:
           APP=/Applications/FinanzTool.app; [ -d "$APP" ] || APP="$HOME/Applications/FinanzTool.app"
           "$APP/Contents/MacOS/FinanzTool"
           tail -n 3 "$HOME/Library/Application Support/FinanzTool/logs/start.log" | grep "Läuft bereits"
+
+      - name: Update (alte Version vortäuschen, beenden, neu starten)
+        run: |
+          BASE="$HOME/Library/Application Support/FinanzTool"
+          pkill -f "$BASE/venv/bin/python"; sleep 2
+          latest="$(cat "$BASE/current/VERSION")"
+          echo v0.0 > "$BASE/current/VERSION"
+          APP=/Applications/FinanzTool.app; [ -d "$APP" ] || APP="$HOME/Applications/FinanzTool.app"
+          "$APP/Contents/MacOS/FinanzTool"
+          test "$(cat "$BASE/current/VERSION")" = "$latest"
+          test -d "$BASE/previous"
+          curl -fsS http://127.0.0.1:8517/_stcore/health
 
       - name: Oberfläche ohne Fehler (leere Datenbank)
         run: |
