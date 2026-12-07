@@ -18,7 +18,8 @@ FinanzTool läuft auf deinem eigenen Computer. Deine Kontodaten bleiben dort und
 | 🍎 **macOS** | [Installation auf dem Mac](docs/Installation-macOS.md) |
 | 🪟 **Windows** | [Installation unter Windows](docs/Installation-Windows.md) |
 | 🐧 Linux | folgt (bis dahin: Docker) |
-| 🐳 **Docker** (Raspberry Pi, Heimserver, NAS) | [Installation mit Docker](docs/Installation-Docker.md) |
+| 🐳 **Docker** unter Linux (Raspberry Pi, Heimserver, NAS) | [Installation mit Docker](docs/Installation-Docker.md) |
+| 🐳 **Docker Desktop** (Windows, Mac) | [Installation mit Docker Desktop](docs/Installation-Docker-Desktop.md) |
 
 **Updates** kommen auf Mac und Windows automatisch: Beim Start prüft FinanzTool, ob es eine neue Version gibt, und
 installiert sie. Mit Docker genügt ein Befehl (steht in der Anleitung).

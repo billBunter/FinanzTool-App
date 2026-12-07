@@ -9,7 +9,7 @@
 # Stoppen:        docker compose down        (die Daten in ./data bleiben)
 services:
   finanztool:
-    image: ghcr.io/billbunter/finanztool:latest   # oder eine feste Version, z. B. :1.1
+    image: ghcr.io/billbunter/finanztool:latest   # oder eine feste Version, z. B. :1.5
     container_name: finanztool
     restart: unless-stopped        # startet nach einem Neustart des Rechners von selbst
     ports:
