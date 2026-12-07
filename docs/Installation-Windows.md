@@ -52,6 +52,10 @@ Computer und werden nirgends hochgeladen. FinanzTool fragt im Internet nur nach,
 **Sichern:** ab und zu den Ordner **FinanzTool-Daten** auf einen USB-Stick oder eine externe Festplatte kopieren.
 In der App gibt es außerdem den Knopf „💾 Backup erstellen“.
 
+**Anderer Ordner:** In der App unter **Konten & Daten → Datenordner ändern** kannst du einen anderen Ordner wählen,
+z. B. auf einer zweiten Festplatte. FinanzTool kopiert deine Daten dorthin, der alte Ordner bleibt als
+Sicherheitskopie. Bitte keinen OneDrive-Ordner nehmen – das verträgt die Datenbank nicht gut.
+
 ## Wenn etwas nicht klappt
 
 - **Nach dem Klick auf das Symbol passiert nichts:** 30 Sekunden warten (nach einem Update kann es dauern),
